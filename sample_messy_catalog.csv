@@ -1,0 +1,26 @@
+sku,title,description,vendor,category,tags,price,compare_at_price,inventory_qty,option1_name,option1_value,image_url
+SKU-1001,"  Organic Malabar Black Pepper 250g  ","<p>Single-origin <b>Malabar</b> pepper.</p>  Fresh harvest.",SpiceCraft,Spices,"pepper, organic, kerala","₹349.00","₹399.00",45,Weight,250g,images/pepper-250g.jpg
+SKU-1002,"Organic Malabar Black Pepper 500g","<p>Single-origin Malabar pepper.</p>",SpiceCraft,Spices,"pepper, organic, kerala","₹649","₹749",30,Weight,500g,images/pepper-500g.jpg
+SKU-1001,"Organic Malabar Black Pepper 250g DUPLICATE","Duplicate row from supplier merge",SpiceCraft,Spices,"pepper","349.00","",45,Weight,250g,images/pepper-250g.jpg
+SKU-1003,"","<p>Missing title product — cardamom pods</p>",SpiceCraft,Spices,"cardamom","499.00","550.00",20,Weight,100g,images/cardamom.jpg
+SKU-1004,"Idukki Green Cardamom 100g","Aromatic green pods.<br>Grade A.",SpiceCraft,Spices,"cardamom, idukki","INR 520.50","INR 480.00",18,Weight,100g,images/cardamom-100g.jpg
+SKU-1005,"Cold-Pressed Virgin Coconut Oil 500ml","Pure wood-pressed oil.   No additives.",KeraPure,Oils,"coconut oil, cold pressed","$14.99","$18.00",-5,Size,500ml,images/coconut-oil.jpg
+SKU-1006,"Cold-Pressed Virgin Coconut Oil 1L","Pure wood-pressed oil.",KeraPure,Oils,"coconut oil","26.50","30.00",N/A,Size,1L,not-a-valid-image
+SKU-1007,"Handloom Cotton Kasavu Saree","<div>Traditional Kerala handloom saree with zari border.</div>",KochiLoom,Apparel,"saree, handloom, kerala","2,499.00","2,999.00",12,Color,Gold/Cream,images/kasavu-saree.jpg
+SKU-1008,"Handloom Cotton Mundu (Double)","Soft breathable cotton mundu.",KochiLoom,Apparel,"mundu, cotton","TBD","",25,Size,Standard,images/mundu.jpg
+SKU-1009,"Artisanal Filter Coffee Powder 250g","80% Arabica / 20% Chicory roast.",MalabarRoast,Beverages,"coffee, filter coffee","299","349",60,Grind,Fine,
+SKU-1010,"Artisanal Filter Coffee Powder 500g","80% Arabica / 20% Chicory roast.",MalabarRoast,Beverages,"coffee, filter coffee","549.00","649.00",40,Grind,Fine,images/coffee-500g.jpg
+SKU-1010,"Artisanal Filter Coffee Powder 500g","Accidental duplicate SKU with lower price",MalabarRoast,Beverages,"coffee","499.00","",10,Grind,Fine,images/coffee-500g.jpg
+,"Unassigned SKU Turmeric Powder 200g","High-curcumin Wayanad turmeric.",SpiceCraft,Spices,"turmeric, wayanad","199.00","249.00",80,Weight,200g,images/turmeric.jpg
+SKU-1011,"Wayanad Wild Forest Honey 350g","Raw unfiltered honey.<script>alert(1)</script>",ForestHive,Pantry,"honey, raw, wayanad","450.00","500.00",15,Weight,350g,images/honey-350g.jpg
+SKU-1012,"Bamboo Desk Organizer","Minimalist sustainable desk caddy.",EcoCraft,Home,"bamboo, desk, organizer","1,199.00","1,499.00",0,Finish,Natural,images/bamboo-desk.png
+SKU-1013,"Ceramic Pour-Over Coffee Dripper","Hand-glazed stoneware dripper.",EcoCraft,Home,"ceramic, coffee, dripper","899.5","1099",9,Color,Matte Black,broken_file.bmp
+SKU-1014,"Stainless Steel Spice Box (Masala Dabba)","7-compartment food-grade steel tin.",KeraKitchen,Kitchen,"spice box, steel","1,050","1,250",32,Size,Medium,images/masala-dabba.jpg
+SKU-1015,"Cast Iron Appam Chatti (Pre-Seasoned)","Heavy-duty traditional pan.","KeraKitchen",Kitchen,"cast iron, cookware","1,399.00","1,699.00",14,Diameter,22cm,images/appam-chatti.jpg
+SKU-1016,"Brass Nilavilakku Lamp 9-Inch","Traditional polished brass oil lamp.",HeritageArts,Decor,"brass, lamp, decor","-250.00","",7,Height,9 inch,images/lamp-9in.jpg
+SKU-1017,"Coir Welcome Doormat (40x60cm)","Natural Alleppey coir mat.",AlleppeyWeave,Home,"coir, doormat","399.00","499.00",55,Size,40x60cm,images/coir-mat.jpg
+SKU-1018,"  Kerala Banana Chips (Coconut Oil) 250g","Crispy Nendran chips fried in pure coconut oil.",SnackBox,Snacks,"chips, banana, kerala","180.00","220.00",120,Weight,250g,images/banana-chips.jpg
+SKU-1019,"Jackfruit Chips Vacuum Fried 200g","Lightly salted crunchy jackfruit.",SnackBox,Snacks,"jackfruit, snacks","210.00","250.00",90,Weight,200g,images/jackfruit-chips.jpg
+SKU-1020,"Ayurvedic Kumkumadi Facial Oil 15ml","Saffron-infused botanical blend.",VedaGlow,Skincare,"skincare, facial oil","799.00","999.00",22,Volume,15ml,images/kumkumadi.jpg
+SKU-1021,"Sandalwood Handmade Soap Bar 100g","Cold-process soap with essential oils.",VedaGlow,Skincare,"soap, sandalwood","165.00","199.00",75,Weight,100g,images/sandalwood-soap.jpg
+SKU-1022,"Jute Reusable Tote Bag","Reinforced stitched shopping tote.",AlleppeyWeave,Bags,"jute, tote, eco","249.00","299.00",48,Color,Natural,images/jute-tote.jpg
