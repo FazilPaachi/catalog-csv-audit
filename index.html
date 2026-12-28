@@ -1,217 +1,1001 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>48-Hour E-commerce Catalog CSV Audit &amp; Cleanup (Python)</title>
+  <title>CatalogClean — 48-Hour E-commerce Catalog CSV Audit &amp; Cleanup</title>
+  <meta name="description"
+    content="Automated Python cleanup for messy Shopify and WooCommerce product catalog CSVs. Get a row-level defect report, import-ready CSV, and reusable script in 48 hours." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    /* Clean fallback if opened offline without CDN */
+    :root {
+      color-scheme: light;
+    }
+
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       color: #0f172a;
-      background: #f8fafc;
+      background-color: #f8fafc;
       margin: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-grid {
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% -15%, rgba(16, 185, 129, 0.2), transparent 65%),
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details summary .faq-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
 
-<body class="bg-slate-50 text-slate-900 antialiased">
-  <header class="bg-slate-900 text-white">
-    <div class="max-w-5xl mx-auto px-6 py-14">
-      <span
-        class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full mb-4">
-        Python Automation &bull; Shopify &amp; WooCommerce CSVs
-      </span>
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight max-w-3xl">
-        Fix Messy Product Catalog CSVs in 48 Hours — Without Touching Your Store Login
-      </h1>
-      <p class="mt-4 text-slate-300 text-lg max-w-2xl">
-        Stop fighting duplicate SKUs, broken image URLs, currency glitches, and failed imports by hand. Get an
-        import-ready CSV, a row-level defect report, and the reusable Python script.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-4">
-        <a href="#free-audit"
-          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-6 py-3 rounded-lg transition">
-          Request Free 25-Row Sample Audit
-        </a>
-        <a href="#sample-results"
-          class="border border-slate-600 hover:border-slate-400 text-white font-medium px-6 py-3 rounded-lg transition">
-          See Before / After Demo
-        </a>
+<body id="top" class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-200 selection:text-slate-900">
+  <!-- Skip Link -->
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">
+    Skip to main content
+  </a>
+
+  <!-- Top Navigation -->
+  <nav aria-label="Primary"
+    class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+      <a href="#top" class="flex items-center gap-2.5 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-emerald-400 shadow-sm">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <path d="M3 9h18M9 9v12"></path>
+            <path d="M13 15l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="text-sm font-bold tracking-tight">CatalogClean</span>
+        <span class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline-block">
+          Python CSV Automation
+        </span>
+      </a>
+
+      <div class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+        <a href="#deliverables" class="transition hover:text-slate-900">Deliverables</a>
+        <a href="#sample-results" class="transition hover:text-slate-900">Sample Audit</a>
+        <a href="#process" class="transition hover:text-slate-900">How It Works</a>
+        <a href="#pricing" class="transition hover:text-slate-900">Pricing</a>
+        <a href="#faq" class="transition hover:text-slate-900">FAQ</a>
+      </div>
+
+      <a href="#free-audit"
+        class="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 sm:text-sm">
+        Free 25-Row Audit
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-grid border-b border-slate-800 text-white">
+    <div class="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7">
+          <div
+            class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            Shopify &amp; WooCommerce Catalogs &bull; Python 3
+          </div>
+          <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+            Fix Messy Product Catalog CSVs in 48 Hours — Without Sharing Your Store Login
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Stop spending hours fixing duplicate SKUs, broken image URLs, currency glitches, and failed imports by hand.
+            Get an import-ready CSV, a row-level defect audit report, and the reusable Python script.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a href="#free-audit"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+              Request Free 25-Row Sample Audit
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#sample-results"
+              class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+              Inspect Real Sample Output
+            </a>
+          </div>
+
+          <ul class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-slate-300">
+            <li class="flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              No store admin login required
+            </li>
+            <li class="flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 12 2 2 4-4"></path>
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+              Product SKU rows only (no PII)
+            </li>
+            <li class="flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              Sample files deleted in 7 days
+            </li>
+          </ul>
+        </div>
+
+        <!-- Hero Live Output Summary Card -->
+        <aside class="lg:col-span-5" aria-label="Synthetic prototype audit summary">
+          <div class="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/90 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 bg-slate-950/70 px-4 py-2.5">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-700"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-700"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-700"></span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-400">clean_catalog.py &bull; output</span>
+              <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                exit 0
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <p class="font-mono text-[11px] text-slate-400">
+                <span class="text-emerald-400">$</span> python clean_catalog.py --input sample_messy_catalog.csv
+              </p>
+
+              <!-- KPI Grid -->
+              <div class="mt-4 grid grid-cols-3 gap-2.5">
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <p class="text-[11px] font-medium text-slate-400">Input Rows</p>
+                  <p class="mt-1 text-2xl font-bold text-white tabular-nums">25</p>
+                </div>
+                <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
+                  <p class="text-[11px] font-medium text-emerald-300">Clean Ready</p>
+                  <p class="mt-1 text-2xl font-bold text-emerald-300 tabular-nums">19</p>
+                </div>
+                <div class="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3">
+                  <p class="text-[11px] font-medium text-rose-300">Quarantined</p>
+                  <p class="mt-1 text-2xl font-bold text-rose-300 tabular-nums">6</p>
+                </div>
+              </div>
+
+              <!-- Proportion Bar -->
+              <div class="mt-4">
+                <div class="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Import Readiness</span>
+                  <span class="font-mono tabular-nums text-slate-200">76% clean / 24% held</span>
+                </div>
+                <div class="flex h-2 w-full overflow-hidden rounded-full bg-slate-800" role="img"
+                  aria-label="19 of 25 rows import-ready, 6 quarantined">
+                  <div class="bg-emerald-400" style="width: 76%"></div>
+                  <div class="bg-rose-400" style="width: 24%"></div>
+                </div>
+              </div>
+
+              <!-- Defect Breakdown Chips -->
+              <div class="mt-5 border-t border-slate-800 pt-4">
+                <div class="mb-2.5 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-200">18 Defects Logged</span>
+                  <span class="text-[11px] text-slate-400 tabular-nums">6 blockers &bull; 9 fixed &bull; 3 warnings</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                  <span class="rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-emerald-200">
+                    HTML/Script &times;6
+                  </span>
+                  <span class="rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-amber-200">
+                    Image URL &times;3
+                  </span>
+                  <span class="rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-rose-200">
+                    Dup SKU &times;2
+                  </span>
+                  <span class="rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-rose-200">
+                    Bad Price &times;2
+                  </span>
+                  <span class="rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-emerald-200">
+                    Inventory &times;2
+                  </span>
+                  <span class="rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-slate-300">
+                    +3 more
+                  </span>
+                </div>
+              </div>
+
+              <p class="mt-4 text-[11px] leading-relaxed text-slate-400">
+                Actual output from the included 25-row synthetic supplier CSV (zero customer PII).
+              </p>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-6 py-12 space-y-14">
-    <!-- Deliverables -->
-    <section>
-      <h2 class="text-2xl font-bold text-slate-900">What You Get in the 48-Hour Pilot</h2>
-      <div class="mt-6 grid gap-6 sm:grid-cols-3">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-semibold text-lg">1. Defect Audit Report</h3>
-          <p class="mt-2 text-sm text-slate-600">
-            Row-by-row log of duplicate SKUs, missing titles/prices, negative stock, invalid compare-at prices, broken
-            image URLs, and stray HTML/script tags.
-          </p>
+  <main id="main-content">
+    <!-- Audience Strip -->
+    <section aria-label="Built for" class="border-b border-slate-200 bg-white">
+      <div class="mx-auto grid max-w-6xl gap-6 px-6 py-7 sm:grid-cols-3">
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Shopify &amp; WooCommerce Agencies</h2>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-600">Offload messy client supplier sheets and keep developers focused on storefront work.</p>
+          </div>
         </div>
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-semibold text-lg">2. Import-Ready Clean CSV</h3>
-          <p class="mt-2 text-sm text-slate-600">
-            Normalized prices, clean URL handles, standardized tags, and schema-verified columns formatted for Shopify
-            or WooCommerce upload.
-          </p>
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Platform Migrations</h2>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-600">Catch import blockers before uploading 200–2,000 SKUs into a fresh storefront.</p>
+          </div>
         </div>
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-semibold text-lg">3. Reusable Python Script</h3>
-          <p class="mt-2 text-sm text-slate-600">
-            Zero-dependency Python 3 script + README so your team or agency can re-run the exact cleanup on future
-            supplier sheets in seconds.
-          </p>
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Repeat Supplier Imports</h2>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-600">Re-run the delivered Python script whenever a vendor sends an updated spreadsheet.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Before / After Demo -->
-    <section id="sample-results" class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-2xl font-bold text-slate-900">Live Synthetic Sample: 25 Messy Supplier Rows</h2>
-        <span class="text-xs font-medium text-slate-500">Generated by <code>prototype/clean_catalog.py</code></span>
-      </div>
-      <p class="mt-2 text-sm text-slate-600">
-        Example of defects automatically caught, quarantined, or fixed in under 1 second on a synthetic 25-row product
-        export:
-      </p>
-      <div class="mt-5 overflow-x-auto">
-        <table class="w-full text-left text-sm border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-2 pr-4">Raw Supplier Input</th>
-              <th class="py-2 pr-4">Defect Caught</th>
-              <th class="py-2">Automated Result</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr>
-              <td class="py-3 pr-4 font-mono text-xs text-rose-700">SKU-1001 (twice) / empty SKU</td>
-              <td class="py-3 pr-4">Duplicate &amp; missing SKU</td>
-              <td class="py-3 text-emerald-700 font-medium">Quarantined in audit log; first valid row kept</td>
-            </tr>
-            <tr>
-              <td class="py-3 pr-4 font-mono text-xs text-rose-700">"₹2,499.00", "TBD", "-250.00"</td>
-              <td class="py-3 pr-4">Currency symbols &amp; invalid prices</td>
-              <td class="py-3 text-emerald-700 font-medium">Normalized to <code>2499.00</code>; invalid rows flagged
-              </td>
-            </tr>
-            <tr>
-              <td class="py-3 pr-4 font-mono text-xs text-rose-700">stock = -5 or "N/A"</td>
-              <td class="py-3 pr-4">Invalid inventory values</td>
-              <td class="py-3 text-emerald-700 font-medium">Clamped/defaulted to <code>0</code> &amp; set to draft</td>
-            </tr>
-            <tr>
-              <td class="py-3 pr-4 font-mono text-xs text-rose-700">&lt;script&gt;alert(1)&lt;/script&gt;</td>
-              <td class="py-3 pr-4">Unsafe script / stray HTML</td>
-              <td class="py-3 text-emerald-700 font-medium">Stripped cleanly; wrapped in safe <code>&lt;p&gt;</code>
-              </td>
-            </tr>
-            <tr>
-              <td class="py-3 pr-4 font-mono text-xs text-rose-700">http://... / ftp://... / invalid</td>
-              <td class="py-3 pr-4">Broken or insecure image URLs</td>
-              <td class="py-3 text-emerald-700 font-medium">Upgraded to <code>https://</code> or cleared &amp; logged
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Pricing & Privacy -->
-    <section class="grid gap-6 md:grid-cols-2">
-      <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">
-        <h2 class="text-xl font-bold">Simple Pilot Pricing</h2>
-        <p class="mt-2 text-sm text-slate-600">Fixed price, no monthly retainer, zero upfront commitment until you see
-          the free 25-row sample.</p>
-        <div class="mt-5 space-y-3">
-          <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-            <div>
-              <p class="font-semibold">Global Pilot (up to 1,000 SKUs)</p>
-              <p class="text-xs text-slate-500">Pay via PayPal or Wise / Bank Transfer</p>
-            </div>
-            <span class="text-2xl font-bold text-slate-900">$50</span>
-          </div>
-          <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-            <div>
-              <p class="font-semibold">India Pilot (up to 1,000 SKUs)</p>
-              <p class="text-xs text-slate-500">Pay via Direct UPI or Razorpay Link</p>
-            </div>
-            <span class="text-2xl font-bold text-slate-900">&#8377;4,000</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="free-audit"
-        class="bg-emerald-950 text-white p-6 sm:p-8 rounded-xl shadow-sm flex flex-col justify-between">
-        <div>
-          <h2 class="text-xl font-bold">Start With a Free 25-Row Sample Audit</h2>
-          <p class="mt-2 text-sm text-emerald-100">
-            Send 25 sample product rows and get back a cleaned import-ready file + defect report within 24 hours.
+    <div class="mx-auto max-w-6xl space-y-20 px-6 py-16 lg:py-20">
+      <!-- Deliverables -->
+      <section id="deliverables" class="scroll-mt-24">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Deliverables</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Everything Included in the 48-Hour Pilot
+          </h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+            You receive three clean, transparent files — no black-box spreadsheets, no ongoing platform lock-in.
           </p>
-          <div
-            class="mt-4 p-4 rounded-lg bg-emerald-900/70 border border-emerald-700/60 text-xs text-emerald-100 space-y-1">
-            <p class="font-semibold text-white">Strict Data Privacy Policy:</p>
-            <p>&bull; Product catalog rows only (SKUs, titles, prices, variants, image URLs).</p>
-            <p>&bull; Never send store logins or customer personal data (names, emails, addresses).</p>
-            <p>&bull; Sample files are permanently deleted within 7 days if you do not proceed.</p>
+        </div>
+
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+          <article class="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/15">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="12" x2="12" y2="16"></line>
+                  <line x1="12" y1="19" x2="12.01" y2="19"></line>
+                </svg>
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-400">01</span>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900">Defect Audit Report</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Client-ready Markdown &amp; CSV report with issue counts and exact row numbers for duplicate or missing SKUs,
+              blank titles, invalid prices, stock glitches, bad image URLs, and unsafe HTML.
+            </p>
+          </article>
+
+          <article class="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <path d="M3 9h18M3 15h18M9 3v18"></path>
+                </svg>
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-400">02</span>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900">Import-Ready Clean CSV</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Formatted to Shopify or WooCommerce's import schema with normalized decimal prices, clean URL handles,
+              standardized lowercase tags, safe HTML descriptions, and out-of-stock rows marked as draft.
+            </p>
+          </article>
+
+          <article class="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 ring-1 ring-inset ring-slate-600/15">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-400">03</span>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900">Reusable Python Script</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Zero-dependency Python 3 script (standard library only) plus a step-by-step README so your team or agency
+              can re-run the exact mapping locally on future supplier sheets in seconds.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Interactive Sample Audit Showcase -->
+      <section id="sample-results" class="scroll-mt-24">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-col gap-4 border-b border-slate-200 bg-slate-50/80 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Live Prototype Evidence</p>
+              <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+                Sample Audit: 25 Messy Supplier Rows
+              </h2>
+              <p class="mt-1.5 text-sm text-slate-600">
+                Exact output produced by <code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-800">prototype/clean_catalog.py</code>
+                on a synthetic Kerala &amp; D2C product dataset (zero customer PII).
+              </p>
+            </div>
+
+            <!-- Accessible Tab Switcher -->
+            <div role="tablist" aria-label="Sample audit views"
+              class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+              <button type="button" role="tab" id="tab-matrix" aria-selected="true" aria-controls="panel-matrix"
+                class="sample-tab rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                Before / After
+              </button>
+              <button type="button" role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" tabindex="-1"
+                class="sample-tab rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                Audit Log (18)
+              </button>
+              <button type="button" role="tab" id="tab-csv" aria-selected="false" aria-controls="panel-csv" tabindex="-1"
+                class="sample-tab rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                Clean CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Metric Strip -->
+          <div class="grid grid-cols-2 divide-x divide-y divide-slate-200 border-b border-slate-200 bg-white sm:grid-cols-4 sm:divide-y-0">
+            <div class="px-6 py-4">
+              <p class="text-xs font-medium text-slate-500">Total Input Rows</p>
+              <p class="mt-0.5 text-2xl font-bold text-slate-900 tabular-nums">25</p>
+            </div>
+            <div class="px-6 py-4">
+              <p class="text-xs font-medium text-emerald-700">Import-Ready Rows</p>
+              <p class="mt-0.5 text-2xl font-bold text-emerald-700 tabular-nums">19</p>
+            </div>
+            <div class="px-6 py-4">
+              <p class="text-xs font-medium text-rose-700">Quarantined Blockers</p>
+              <p class="mt-0.5 text-2xl font-bold text-rose-700 tabular-nums">6</p>
+            </div>
+            <div class="px-6 py-4">
+              <p class="text-xs font-medium text-slate-500">Auto-Fixed / Warnings</p>
+              <p class="mt-0.5 text-2xl font-bold text-slate-900 tabular-nums">9 <span class="text-sm font-medium text-slate-400">/</span> 3</p>
+            </div>
+          </div>
+
+          <!-- Panel 1: Before / After Matrix -->
+          <div id="panel-matrix" role="tabpanel" aria-labelledby="tab-matrix" class="p-6 sm:p-8">
+            <div class="table-scroll overflow-x-auto">
+              <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <th class="pb-3 pr-4">Sample Case</th>
+                    <th class="pb-3 pr-4">Raw Supplier Value</th>
+                    <th class="pb-3 pr-4">Action</th>
+                    <th class="pb-3">Automated Output</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 4, 13, 14</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">Duplicate SKU-1001, SKU-1010 &amp; blank SKU</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">BLOCKER</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Quarantined in audit log; first valid SKU row preserved.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 5</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">SKU-1003, title = &quot;&quot;</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">BLOCKER</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Quarantined so an untitled product is never published.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 6</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">price = &quot;INR 520.50&quot;, compare = &quot;INR 480.00&quot;</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">FIXED</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Normalized to <code class="font-mono text-xs">520.50</code>; invalid compare-at price cleared.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 7, 8</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">qty = -5 (SKU-1005), &quot;N/A&quot; (SKU-1006)</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">FIXED</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Clamped/defaulted to <code class="font-mono text-xs">0</code> &amp; set to <code class="font-mono text-xs">draft</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 10, 20</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">price = &quot;TBD&quot;, &quot;-250.00&quot;</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">BLOCKER</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Quarantined for manual pricing instead of importing $0 or negative prices.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 15</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-rose-700">&lt;script&gt;alert(1)&lt;/script&gt;</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">FIXED</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Script block stripped cleanly; wrapped in safe <code class="font-mono text-xs">&lt;p&gt;</code> tag.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 whitespace-nowrap font-mono text-xs font-medium text-slate-700">Row 8, 11, 17</td>
+                    <td class="py-3.5 pr-4 font-mono text-xs text-amber-800">&quot;not-a-valid-image&quot;, blank, &quot;broken_file.bmp&quot;</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">WARNING</span>
+                    </td>
+                    <td class="py-3.5 text-slate-700">Invalid references cleared &amp; flagged (script also upgrades <code class="font-mono text-xs">http://</code> URLs to <code class="font-mono text-xs">https://</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: Full Audit Log -->
+          <div id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden class="p-6 sm:p-8">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Filter audit log by severity">
+                <button type="button" data-filter="ALL"
+                  class="log-filter rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition">
+                  All (18)
+                </button>
+                <button type="button" data-filter="BLOCKER"
+                  class="log-filter rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">
+                  Blockers (6)
+                </button>
+                <button type="button" data-filter="FIXED"
+                  class="log-filter rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50">
+                  Auto-Fixed (9)
+                </button>
+                <button type="button" data-filter="WARNING"
+                  class="log-filter rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
+                  Warnings (3)
+                </button>
+              </div>
+              <span id="log-count" class="text-xs text-slate-500 tabular-nums" aria-live="polite">Showing 18 of 18 issues</span>
+            </div>
+
+            <div class="table-scroll max-h-96 overflow-auto rounded-xl border border-slate-200">
+              <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+                <thead class="sticky top-0 border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-4 py-2.5 text-right">Row</th>
+                    <th class="px-4 py-2.5">SKU</th>
+                    <th class="px-4 py-2.5">Severity</th>
+                    <th class="px-4 py-2.5">Issue</th>
+                    <th class="px-4 py-2.5">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-log-body" class="divide-y divide-slate-100 bg-white">
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">2</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1001</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">3</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1002</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">4</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1001</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Duplicate SKU</td><td class="px-4 py-2.5 text-slate-600">SKU 'SKU-1001' already appeared earlier; duplicate quarantined</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">5</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1003</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Missing Title</td><td class="px-4 py-2.5 text-slate-600">Product title is empty; row quarantined</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">6</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1004</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">6</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1004</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Compare-At &lt;= Price</td><td class="px-4 py-2.5 text-slate-600">Cleared compare_at_price (480.00) &lt;= price (520.50)</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">7</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1005</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">7</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1005</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Inventory Normalized</td><td class="px-4 py-2.5 text-slate-600">Negative inventory (-5) clamped to 0</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">8</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1006</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Inventory Normalized</td><td class="px-4 py-2.5 text-slate-600">Non-numeric inventory ('N/A') defaulted to 0</td></tr>
+                  <tr data-severity="WARNING"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">8</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1006</td><td class="px-4 py-2.5"><span class="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">WARNING</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Image URL Issue</td><td class="px-4 py-2.5 text-slate-600">Invalid or unsupported image reference ('not-a-valid-image') cleared</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">9</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1007</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">10</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1008</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Invalid Price</td><td class="px-4 py-2.5 text-slate-600">Price invalid (non-numeric ('TBD')); row quarantined</td></tr>
+                  <tr data-severity="WARNING"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">11</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1009</td><td class="px-4 py-2.5"><span class="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">WARNING</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Image URL Issue</td><td class="px-4 py-2.5 text-slate-600">Missing image path/URL</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">13</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1010</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Duplicate SKU</td><td class="px-4 py-2.5 text-slate-600">SKU 'SKU-1010' already appeared earlier; duplicate quarantined</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">14</td><td class="px-4 py-2.5 font-mono text-slate-500">(missing)</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Missing SKU</td><td class="px-4 py-2.5 text-slate-600">Empty SKU field; row quarantined for manual assignment</td></tr>
+                  <tr data-severity="FIXED"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">15</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1011</td><td class="px-4 py-2.5"><span class="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">FIXED</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Description HTML/Script Cleaned</td><td class="px-4 py-2.5 text-slate-600">Stripped stray HTML/script tags and normalized spacing</td></tr>
+                  <tr data-severity="WARNING"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">17</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1013</td><td class="px-4 py-2.5"><span class="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">WARNING</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Image URL Issue</td><td class="px-4 py-2.5 text-slate-600">Invalid or unsupported image reference ('broken_file.bmp') cleared</td></tr>
+                  <tr data-severity="BLOCKER"><td class="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">20</td><td class="px-4 py-2.5 font-mono text-slate-800">SKU-1016</td><td class="px-4 py-2.5"><span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">BLOCKER</span></td><td class="px-4 py-2.5 font-medium text-slate-800">Invalid Price</td><td class="px-4 py-2.5 text-slate-600">Price invalid (non-positive (-250.0)); row quarantined</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 3: Clean CSV Sample -->
+          <div id="panel-csv" role="tabpanel" aria-labelledby="tab-csv" hidden class="p-6 sm:p-8">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-medium text-slate-600">
+                Excerpt from <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-800">output/shopify_import_ready.csv</code> (5 of 19 cleaned Shopify-schema rows):
+              </p>
+              <span class="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
+                UTF-8 &bull; 18 Shopify Columns
+              </span>
+            </div>
+            <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-[11.5px] leading-relaxed text-slate-200">
+              <table class="w-full min-w-[760px] border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-slate-800 text-emerald-300">
+                    <th class="pb-2 pr-4 font-semibold">Handle</th>
+                    <th class="pb-2 pr-4 font-semibold">Title</th>
+                    <th class="pb-2 pr-4 font-semibold">SKU</th>
+                    <th class="pb-2 pr-4 text-right font-semibold">Price</th>
+                    <th class="pb-2 pr-4 text-right font-semibold">Compare</th>
+                    <th class="pb-2 pr-4 text-right font-semibold">Qty</th>
+                    <th class="pb-2 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 tabular-nums">
+                  <tr>
+                    <td class="py-2 pr-4 text-slate-400">organic-malabar-black-pepper-250g-sku-1001</td>
+                    <td class="py-2 pr-4 text-white">Organic Malabar Black Pepper 250g</td>
+                    <td class="py-2 pr-4 text-slate-300">SKU-1001</td>
+                    <td class="py-2 pr-4 text-right text-emerald-300">349.00</td>
+                    <td class="py-2 pr-4 text-right text-slate-400">399.00</td>
+                    <td class="py-2 pr-4 text-right">45</td>
+                    <td class="py-2 text-emerald-400">active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-4 text-slate-400">idukki-green-cardamom-100g-sku-1004</td>
+                    <td class="py-2 pr-4 text-white">Idukki Green Cardamom 100g</td>
+                    <td class="py-2 pr-4 text-slate-300">SKU-1004</td>
+                    <td class="py-2 pr-4 text-right text-emerald-300">520.50</td>
+                    <td class="py-2 pr-4 text-right text-slate-600">&mdash;</td>
+                    <td class="py-2 pr-4 text-right">18</td>
+                    <td class="py-2 text-emerald-400">active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-4 text-slate-400">cold-pressed-virgin-coconut-oil-500ml-sku-1005</td>
+                    <td class="py-2 pr-4 text-white">Cold-Pressed Virgin Coconut Oil 500ml</td>
+                    <td class="py-2 pr-4 text-slate-300">SKU-1005</td>
+                    <td class="py-2 pr-4 text-right text-emerald-300">14.99</td>
+                    <td class="py-2 pr-4 text-right text-slate-400">18.00</td>
+                    <td class="py-2 pr-4 text-right text-amber-300">0</td>
+                    <td class="py-2 text-amber-300">draft</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-4 text-slate-400">handloom-cotton-kasavu-saree-sku-1007</td>
+                    <td class="py-2 pr-4 text-white">Handloom Cotton Kasavu Saree</td>
+                    <td class="py-2 pr-4 text-slate-300">SKU-1007</td>
+                    <td class="py-2 pr-4 text-right text-emerald-300">2499.00</td>
+                    <td class="py-2 pr-4 text-right text-slate-400">2999.00</td>
+                    <td class="py-2 pr-4 text-right">12</td>
+                    <td class="py-2 text-emerald-400">active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-4 text-slate-400">wayanad-wild-forest-honey-350g-sku-1011</td>
+                    <td class="py-2 pr-4 text-white">Wayanad Wild Forest Honey 350g</td>
+                    <td class="py-2 pr-4 text-slate-300">SKU-1011</td>
+                    <td class="py-2 pr-4 text-right text-emerald-300">450.00</td>
+                    <td class="py-2 pr-4 text-right text-slate-400">500.00</td>
+                    <td class="py-2 pr-4 text-right">15</td>
+                    <td class="py-2 text-emerald-400">active</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <div class="mt-6 space-y-3">
-          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=fazilmuhammed1369@gmail.com&amp;su=Free%2025-Row%20Catalog%20CSV%20Audit&amp;body=Hi%2C%0A%0AI%27d%20like%20a%20free%2025-row%20sample%20catalog%20CSV%20audit.%0A%0APlatform%20(Shopify%20%2F%20WooCommerce)%3A%20%0ANotes%20on%20issues%3A%20%0A%0A(I%27ve%20attached%2025%20product-only%20rows%20with%20no%20customer%20PII.)"
-            target="_blank" rel="noopener noreferrer"
-            class="inline-block w-full text-center bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-semibold px-5 py-3 rounded-lg transition">
-            Open in Gmail (Pre-Filled Email)
-          </a>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <a href="https://outlook.live.com/mail/0/deeplink/compose?to=fazilmuhammed1369@gmail.com&amp;subject=Free%2025-Row%20Catalog%20CSV%20Audit&amp;body=Hi%2C%0A%0AI%27d%20like%20a%20free%2025-row%20sample%20catalog%20CSV%20audit."
+      </section>
+
+      <!-- How It Works -->
+      <section id="process" class="scroll-mt-24">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Simple Process</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Zero Risk Before You Commit
+          </h2>
+        </div>
+
+        <ol class="mt-8 grid gap-6 md:grid-cols-3">
+          <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 font-mono text-xs font-bold text-white">1</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Send 25 Product Rows</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Email a 25-row sample CSV with product columns only (SKUs, titles, prices, variants, image URLs). No store
+              login or customer PII needed.
+            </p>
+          </li>
+          <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 font-mono text-xs font-bold text-white">2</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Free 24-Hour Sample Audit</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Review the cleaned preview CSV and defect report tailored to your exact column headers — free, with no
+              obligation to proceed.
+            </p>
+          </li>
+          <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 font-mono text-xs font-bold text-white">3</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">48-Hour Full Catalog Pilot</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Happy with the sample? Run up to 1,000 SKUs for a flat pilot fee and receive the clean CSV, audit report,
+              and reusable Python script.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Pricing & Free Audit CTA -->
+      <section id="pricing" class="scroll-mt-24 grid items-stretch gap-6 lg:grid-cols-12">
+        <!-- Pricing Card -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Transparent Pilot Pricing</p>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Flat Rate. No Retainers.</h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Pay nothing upfront until you have reviewed your free 25-row sample audit. Introductory pilot pricing covers
+              up to <strong>1,000 SKUs</strong> with a 48-hour turnaround.
+            </p>
+
+            <div class="mt-6 space-y-3.5">
+              <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-slate-300">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Global Pilot (up to 1,000 SKUs)</p>
+                  <p class="mt-0.5 text-xs text-slate-500">PayPal (service invoice) or Wise / Bank Transfer</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">$50</span>
+                  <p class="text-[11px] font-medium text-slate-500">USD one-time</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 transition hover:border-emerald-300">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">India Pilot (up to 1,000 SKUs)</p>
+                  <p class="mt-0.5 text-xs text-slate-600">Direct UPI (0% fee) or Razorpay Payment Link</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">&#8377;4,000</span>
+                  <p class="text-[11px] font-medium text-slate-500">INR one-time</p>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-6 space-y-2 text-xs text-slate-600">
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Schema mapping to Shopify or WooCommerce CSV format
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Row-level defect audit log + reusable zero-dependency Python script
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Spot-checked locally before delivery via email / ZIP / Drive
+              </li>
+            </ul>
+          </div>
+
+          <p class="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-500">
+            <strong class="font-semibold text-slate-700">Scope note:</strong> Strictly CSV audit, cleanup, schema
+            formatting, and Python scripting. Live storefront theme design, SEO copywriting, and admin uploads are outside
+            pilot scope.
+          </p>
+        </div>
+
+        <!-- Free Audit CTA Card -->
+        <div id="free-audit"
+          class="scroll-mt-24 flex flex-col justify-between rounded-2xl border border-emerald-800/60 bg-slate-900 p-6 text-white shadow-lg sm:p-8 lg:col-span-6"
+          style="background-image: radial-gradient(ellipse 90% 60% at 100% 0%, rgba(16, 185, 129, 0.22), transparent 65%);">
+          <div>
+            <span class="inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              Free 24-Hour Door-Opener
+            </span>
+            <h2 class="mt-3 text-2xl font-bold tracking-tight text-white">
+              Start With a Free 25-Row Sample Audit
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">
+              Attach 25 messy product rows and mention your target platform (Shopify or WooCommerce). You'll get a
+              cleaned sample + defect audit report within 24 hours.
+            </p>
+
+            <div class="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-950/60 p-4 text-xs leading-relaxed text-emerald-100">
+              <p class="flex items-center gap-2 font-semibold text-white">
+                <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                Strict Data Privacy Policy
+              </p>
+              <ul class="mt-2 space-y-1 text-emerald-100/90">
+                <li>&bull; Product catalog rows only (SKUs, titles, prices, variants, image URLs).</li>
+                <li>&bull; Never send store logins or customer personal data (names, emails, phones, addresses).</li>
+                <li>&bull; All sample files are permanently deleted within 7 days if you do not proceed.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 space-y-3">
+            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=fazilmuhammed1369@gmail.com&amp;su=Free%2025-Row%20Catalog%20CSV%20Audit&amp;body=Hi%2C%0A%0AI%27d%20like%20a%20free%2025-row%20sample%20catalog%20CSV%20audit.%0A%0APlatform%20(Shopify%20%2F%20WooCommerce)%3A%20%0ANotes%20on%20issues%3A%20%0A%0A(I%27ve%20attached%2025%20product-only%20rows%20with%20no%20customer%20PII.)"
               target="_blank" rel="noopener noreferrer"
-              class="text-center border border-emerald-600/80 hover:bg-emerald-900 text-emerald-100 font-medium px-3 py-2 rounded-lg transition">
-              Open in Outlook Web
+              class="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              Open in Gmail (Pre-Filled Email)
             </a>
-            <a href="mailto:fazilmuhammed1369@gmail.com?subject=Free%2025-Row%20Catalog%20CSV%20Audit"
-              class="text-center border border-emerald-600/80 hover:bg-emerald-900 text-emerald-100 font-medium px-3 py-2 rounded-lg transition">
-              Open Default Mail App
-            </a>
-          </div>
-          <div
-            class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-emerald-900/60 border border-emerald-700/60 text-xs">
-            <span class="font-mono text-emerald-100 select-all">fazilmuhammed1369@gmail.com</span>
-            <button type="button" id="copy-email-btn" onclick="copyEmail()"
-              class="shrink-0 bg-emerald-800 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-md transition cursor-pointer">
-              Copy Email
-            </button>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <a href="https://outlook.live.com/mail/0/deeplink/compose?to=fazilmuhammed1369@gmail.com&amp;subject=Free%2025-Row%20Catalog%20CSV%20Audit&amp;body=Hi%2C%0A%0AI%27d%20like%20a%20free%2025-row%20sample%20catalog%20CSV%20audit.%0A%0APlatform%20(Shopify%20%2F%20WooCommerce)%3A%20%0A(Product-only%20rows%2C%20no%20customer%20PII.)"
+                target="_blank" rel="noopener noreferrer"
+                class="rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-2.5 text-center font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white">
+                Open in Outlook Web
+              </a>
+              <a href="mailto:fazilmuhammed1369@gmail.com?subject=Free%2025-Row%20Catalog%20CSV%20Audit"
+                class="rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-2.5 text-center font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white">
+                Default Mail App
+              </a>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs">
+              <span class="truncate font-mono text-emerald-200 select-all">fazilmuhammed1369@gmail.com</span>
+              <button type="button" id="copy-email-btn"
+                class="shrink-0 cursor-pointer rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                Copy Email
+              </button>
+            </div>
+            <span id="copy-status" class="sr-only" aria-live="polite"></span>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="scroll-mt-24">
+        <div class="mx-auto max-w-3xl">
+          <div class="text-center">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">FAQ</p>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Common Questions</h2>
+          </div>
+
+          <div class="mt-8 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <details class="group p-5 sm:px-6" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900">
+                Do you need my Shopify or WooCommerce admin login?
+                <svg class="faq-chevron h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                No. All cleanup runs locally in Python on your exported product CSV. You keep full control of your store
+                and upload the verified CSV yourself whenever you're ready.
+              </p>
+            </details>
+
+            <details class="group p-5 sm:px-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900">
+                What if my supplier spreadsheet has completely different column headers?
+                <svg class="faq-chevron h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                That's expected. Send your product-only header row and 25 sample rows — the Python mapping is adapted to
+                your exact supplier columns so the reusable script works directly on future exports from that vendor.
+              </p>
+            </details>
+
+            <details class="group p-5 sm:px-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900">
+                What happens to broken rows that can't be guessed safely (like &quot;TBD&quot; prices)?
+                <svg class="faq-chevron h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                Critical blockers (duplicate or missing SKUs, missing titles, non-numeric or negative prices) are never
+                silently guessed or imported as $0. They are quarantined and listed by exact row number in the Defect
+                Audit Report so you can review and approve fixes safely.
+              </p>
+            </details>
+
+            <details class="group p-5 sm:px-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900">
+                Is there any commitment or subscription after the free sample?
+                <svg class="faq-chevron h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                None. If you decide not to move forward, your sample CSV is permanently deleted within 7 days. If you do
+                proceed, the pilot is a one-time flat fee ($50 USD or &#8377;4,000 INR for up to 1,000 SKUs).
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-    Built with Python 3 &amp; Tailwind CSS &bull; Zero-Cost Prototype
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-900">CatalogClean</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Python 3 Catalog CSV Automation</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Kerala, India (IST)</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <span>Product SKUs only &bull; No PII &bull; 7-day deletion</span>
+        <a href="#top" class="font-medium text-slate-700 transition hover:text-emerald-700">Back to top &uarr;</a>
+      </div>
+    </div>
   </footer>
 
   <script>
-    function copyEmail() {
-      const email = "fazilmuhammed1369@gmail.com";
-      const btn = document.getElementById("copy-email-btn");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(function () {
-          btn.textContent = "Copied!";
-          setTimeout(function () {btn.textContent = "Copy Email";}, 2000);
+    // Accessible tabs for Sample Audit views
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.sample-tab'));
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+
+      function activateTab(index) {
+        tabs.forEach((tab, i) => {
+          const isSelected = i === index;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+          tab.classList.toggle('bg-slate-900', isSelected);
+          tab.classList.toggle('text-white', isSelected);
+          tab.classList.toggle('text-slate-600', !isSelected);
+          tab.classList.toggle('hover:text-slate-900', !isSelected);
+          panels[i].hidden = !isSelected;
         });
-      } else {
-        window.prompt("Copy this email address:", email);
       }
-    }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => activateTab(i));
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            const dir = event.key === 'ArrowRight' ? 1 : -1;
+            const next = (i + dir + tabs.length) % tabs.length;
+            activateTab(next);
+            tabs[next].focus();
+          }
+        });
+      });
+
+      // Severity filter for the 18-row Audit Log
+      const filterBtns = Array.from(document.querySelectorAll('.log-filter'));
+      const logRows = Array.from(document.querySelectorAll('#audit-log-body tr'));
+      const logCount = document.getElementById('log-count');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.filter;
+          let visible = 0;
+
+          logRows.forEach((row) => {
+            const show = target === 'ALL' || row.dataset.severity === target;
+            row.hidden = !show;
+            if (show) visible += 1;
+          });
+
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-slate-900', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-slate-200', !active);
+            b.classList.toggle('bg-white', !active);
+            if (!active) {
+              if (b.dataset.filter === 'ALL') b.classList.add('text-slate-700');
+              if (b.dataset.filter === 'BLOCKER') b.classList.add('text-rose-700');
+              if (b.dataset.filter === 'FIXED') b.classList.add('text-emerald-700');
+              if (b.dataset.filter === 'WARNING') b.classList.add('text-amber-800');
+            } else {
+              b.classList.remove('text-slate-700', 'text-rose-700', 'text-emerald-700', 'text-amber-800');
+            }
+          });
+
+          if (logCount) {
+            logCount.textContent = `Showing ${visible} of ${logRows.length} issues`;
+          }
+        });
+      });
+
+      // Copy email button with accessible live announcement
+      const copyBtn = document.getElementById('copy-email-btn');
+      const copyStatus = document.getElementById('copy-status');
+      const email = 'fazilmuhammed1369@gmail.com';
+
+      function markCopied() {
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.remove('bg-slate-800');
+        copyBtn.classList.add('bg-emerald-600');
+        if (copyStatus) copyStatus.textContent = 'Email address copied to clipboard.';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Email';
+          copyBtn.classList.add('bg-slate-800');
+          copyBtn.classList.remove('bg-emerald-600');
+          if (copyStatus) copyStatus.textContent = '';
+        }, 2200);
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(markCopied).catch(() => {
+              window.prompt('Copy this email address:', email);
+            });
+          } else {
+            window.prompt('Copy this email address:', email);
+          }
+        });
+      }
+    })();
   </script>
 </body>
 
